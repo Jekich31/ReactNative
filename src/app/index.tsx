@@ -23,7 +23,7 @@ export default function HomePage() {
         </View>
         <Text style={styles.title}>Список користувачів</Text>
         <FlatList
-          data={arrUsers}
+          data={arrUsers} 
           keyExtractor={(item) => item.id}
           ItemSeparatorComponent={() => <View style={{ borderWidth: 2, marginBlock: 6 }} />}
           ListHeaderComponent={() => <Text style={{ fontSize: 20, fontWeight: "bold", marginBottom: 10 }}>Користувачі:</Text>}
