@@ -1,98 +1,105 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Link } from "expo-router";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+const arrUsers = [
+  { id: "wer1", name: "Yevhenii", age: 30, email: "yevhenii@example.com" },
+  { id: "wer2", name: "Oksana", age: 28, email: "oksanа@example.com" },
+  { id: "wer3", name: "Dmytro", age: 35, email: "dmytro@example.com" },
+  { id: "wer4", name: "Olena", age: 25, email: "olena@example.com" },
+  { id: "wer5", name: "Andrii", age: 32, email: "andrii@example.com" },
+]
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function HomePage() {
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "lightyellow" }}>
+      <View style={styles.container}>
+        <View style={styles.nav}>
+              <Link style={styles.link} href={"/"}>Домашня сторінка</Link>
+          <Link style={styles.link} href={"/about"}>Про мене</Link>
+      
+          <Link style={styles.link} href={"/images"}>Мої картинки</Link>
+          <Link style={styles.link} href={"/city"}>Моє місто</Link>
+        </View>
+        <Text style={styles.title}>Список користувачів</Text>
+        <FlatList
+          data={arrUsers}
+          keyExtractor={(item) => item.id}
+          ItemSeparatorComponent={() => <View style={{ borderWidth: 2, marginBlock: 6 }} />}
+          ListHeaderComponent={() => <Text style={{ fontSize: 20, fontWeight: "bold", marginBottom: 10 }}>Користувачі:</Text>}
+          ListFooterComponent={() => <Text style={{ fontSize: 20, fontWeight: "bold", marginBottom: 10 }}>Кінець списку користувачів</Text>}
+          ListEmptyComponent={() => <Text style={{ fontSize: 16, color: "red" }}>Список користувачів порожній</Text>}
+          renderItem={({ item }) => (
+            <View style={styles.usercard}>
+              <Text style={styles.subtitle}>Name: {item.name}</Text>
+              <Text style={styles.subtitle}>Age: {item.age}</Text>
+              <Text style={styles.subtitle}>Email: {item.email}</Text>
+            </View>
+          )}
+        />
+        <TouchableOpacity style={styles.button}>
+          <Text style={styles.buttonText}>Я кнопка TouchableOpacity</Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
   );
 }
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
 
 const styles = StyleSheet.create({
   container: {
+    paddingHorizontal: 16,
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    alignItems: "center",
   },
   title: {
-    textAlign: 'center',
+    color: "red",
+    fontSize: 24,
+    textAlign: "center",
+    marginBlock: 20,
   },
-  code: {
-    textTransform: 'uppercase',
+  subtitle: {
+    color: "black",
+    fontSize: 18,
+    textAlign: "right",
+    textDecorationLine: "none",
+    fontStyle: "italic",
+    fontFamily: "monospace",
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  button: {
+    paddingInline: 10,
+    paddingBlock: 5,
+    backgroundColor: "blue",
+    borderRadius: 5,
+    marginTop: 20,
+    width: 200,
   },
+  buttonText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "bold",
+    backgroundColor: "transparent",
+    fontFamily: "monospace",
+
+  },
+  link: {
+    fontSize: 16,
+    fontFamily: "monospace",
+    marginTop: 30,
+    marginRight: 100,
+    color: "black",
+
+  },
+  nav: {
+   flexDirection: "column",
+    paddingVertical: 16,
+
+  },
+  usercard: {
+    backgroundColor: "lightgray",
+    padding: 10,
+    marginVertical: 5,
+    borderRadius: 5,
+    width: "100%",
+  }
 });
