@@ -1,3 +1,5 @@
+import type { Todo } from "@/types";
+import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
   StyleSheet,
@@ -6,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import type { Todo } from "@/types";
+import { useTheme } from "../context/ThemeContext";
 
 interface TodoItemProps {
   todo: Todo;
@@ -16,6 +18,7 @@ interface TodoItemProps {
 }
 
 export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
+  const { colors } = useTheme();
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(todo.text);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -44,21 +47,31 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
     <View
       style={[
         styles.item,
-        todo.completed && styles.itemCompleted,
-        isUpdating && styles.itemUpdating,
+        {
+          backgroundColor: colors.bg,
+          borderColor: colors.border,
+          opacity: isUpdating ? 0.6 : 1,
+        },
       ]}
     >
       <TouchableOpacity
-        style={[styles.checkbox, todo.completed && styles.checkboxChecked]}
         onPress={() => onToggle(todo.id, !todo.completed)}
         disabled={isUpdating}
+        hitSlop={8}
       >
-        {todo.completed && <Text style={styles.checkmark}>✓</Text>}
+        <Ionicons
+          name={todo.completed ? "checkmark-circle" : "ellipse-outline"}
+          size={26}
+          color={todo.completed ? colors.success : colors.primary}
+        />
       </TouchableOpacity>
 
       {isEditing ? (
         <TextInput
-          style={styles.editInput}
+          style={[
+            styles.editInput,
+            { color: colors.text, borderBottomColor: colors.primary },
+          ]}
           value={editText}
           onChangeText={setEditText}
           onBlur={handleSave}
@@ -73,7 +86,13 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
           onLongPress={() => setIsEditing(true)}
         >
           <Text
-            style={[styles.todoText, todo.completed && styles.todoTextCompleted]}
+            style={[
+              styles.todoText,
+              {
+                color: todo.completed ? colors.textMuted : colors.text,
+                textDecorationLine: todo.completed ? "line-through" : "none",
+              },
+            ]}
           >
             {todo.text}
           </Text>
@@ -87,7 +106,7 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
             onPress={() => setIsEditing(true)}
             disabled={isUpdating}
           >
-            <Text style={styles.actionIcon}>✏️</Text>
+            <Ionicons name="create-outline" size={22} color={colors.textMuted} />
           </TouchableOpacity>
         )}
         <TouchableOpacity
@@ -95,7 +114,7 @@ export function TodoItem({ todo, onToggle, onDelete, onEdit }: TodoItemProps) {
           onPress={() => onDelete(todo.id)}
           disabled={isUpdating}
         >
-          <Text style={styles.actionIcon}>🗑️</Text>
+          <Ionicons name="trash-outline" size={22} color={colors.danger} />
         </TouchableOpacity>
       </View>
     </View>
@@ -106,54 +125,22 @@ const styles = StyleSheet.create({
   item: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f8fafc",
     borderWidth: 1,
-    borderColor: "#e2e8f0",
     borderRadius: 10,
     padding: 12,
     marginBottom: 10,
     gap: 10,
-  },
-  itemCompleted: {
-    backgroundColor: "#f1f5f9",
-  },
-  itemUpdating: {
-    opacity: 0.6,
-  },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: "#6366f1",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  checkboxChecked: {
-    backgroundColor: "#6366f1",
-  },
-  checkmark: {
-    color: "#ffffff",
-    fontSize: 14,
-    fontWeight: "bold",
   },
   textWrapper: {
     flex: 1,
   },
   todoText: {
     fontSize: 16,
-    color: "#1e293b",
-  },
-  todoTextCompleted: {
-    textDecorationLine: "line-through",
-    color: "#94a3b8",
   },
   editInput: {
     flex: 1,
     fontSize: 16,
-    color: "#1e293b",
     borderBottomWidth: 1,
-    borderBottomColor: "#6366f1",
     paddingVertical: 2,
   },
   actions: {
@@ -162,8 +149,5 @@ const styles = StyleSheet.create({
   },
   actionBtn: {
     padding: 4,
-  },
-  actionIcon: {
-    fontSize: 18,
   },
 });
