@@ -1,82 +1,113 @@
+import { api } from "@/../convex/_generated/api";
+import { useTheme } from "@/context/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useQuery } from "convex/react";
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTheme } from "../../context/ThemeContext";
-import { useTodos } from "../../context/TodoContext";
 
 export default function StatsScreen() {
   const { colors } = useTheme();
-  const { todos } = useTodos();
 
-  const stats = useMemo(() => {
-    const total = todos.length;
-    const completed = todos.filter((t) => t.completed).length;
-    const active = total - completed;
-    const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
-    return { total, completed, active, percent };
-  }, [todos]);
+  // Реактивна статистика з Convex
+  const stats = useQuery(api.todos.getStats);
 
-  const cards = [
-    {
-      label: "Всього завдань",
-      value: stats.total,
-      icon: "list-outline" as const,
-      color: colors.primary,
-    },
-    {
-      label: "В процесі",
-      value: stats.active,
-      icon: "hourglass-outline" as const,
-      color: "#f59e0b",
-    },
-    {
-      label: "Виконано",
-      value: stats.completed,
-      icon: "checkmark-circle-outline" as const,
-      color: colors.success,
-    },
-    {
-      label: "Прогрес",
-      value: `${stats.percent}%`,
-      icon: "trending-up-outline" as const,
-      color: "#8b5cf6",
-    },
-  ];
+  if (stats === undefined) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.bg }]}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <Text style={[styles.title, { color: colors.text }]}>Статистика</Text>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      edges={["top"]}
+    >
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={[styles.title, { color: colors.text }]}>
+          📊 Статистика
+        </Text>
         <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-          Аналітика вашої продуктивності
+          Аналітика завдань у реальному часі
         </Text>
 
         <View style={styles.grid}>
-          {cards.map((card) => (
-            <View
-              key={card.label}
-              style={[
-                styles.card,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
-              <View
-                style={[
-                  styles.iconBadge,
-                  { backgroundColor: `${card.color}20` },
-                ]}
-              >
-                <Ionicons name={card.icon} size={26} color={card.color} />
-              </View>
-              <Text style={[styles.cardValue, { color: colors.text }]}>
-                {card.value}
-              </Text>
-              <Text style={[styles.cardLabel, { color: colors.textMuted }]}>
-                {card.label}
-              </Text>
-            </View>
-          ))}
+          {/* Картка 1: Всього */}
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Ionicons name="list" size={28} color={colors.primary} />
+            <Text style={[styles.cardValue, { color: colors.text }]}>
+              {stats.total}
+            </Text>
+            <Text style={[styles.cardLabel, { color: colors.textMuted }]}>
+              Всього завдань
+            </Text>
+          </View>
+
+          {/* Картка 2: Активні */}
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Ionicons name="time" size={28} color="#F59E0B" />
+            <Text style={[styles.cardValue, { color: colors.text }]}>
+              {stats.active}
+            </Text>
+            <Text style={[styles.cardLabel, { color: colors.textMuted }]}>
+              В процесі
+            </Text>
+          </View>
+
+          {/* Картка 3: Виконані */}
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Ionicons
+              name="checkmark-done-circle"
+              size={28}
+              color={colors.success}
+            />
+            <Text style={[styles.cardValue, { color: colors.text }]}>
+              {stats.completed}
+            </Text>
+            <Text style={[styles.cardLabel, { color: colors.textMuted }]}>
+              Виконано
+            </Text>
+          </View>
+
+          {/* Картка 4: Відсоток */}
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Ionicons name="trending-up" size={28} color="#8B5CF6" />
+            <Text style={[styles.cardValue, { color: colors.text }]}>
+              {stats.percentage}%
+            </Text>
+            <Text style={[styles.cardLabel, { color: colors.textMuted }]}>
+              Прогрес
+            </Text>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -134,4 +165,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: "center",
   },
+   centerContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
+   content: { padding: 20 }
 });

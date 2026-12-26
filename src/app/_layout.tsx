@@ -1,8 +1,13 @@
+import { ThemeProvider, useTheme } from "@/context/ThemeContext";
+import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { ThemeProvider, useTheme } from "../context/ThemeContext";
-import { TodoProvider } from "../context/TodoContext";
+
+// Створення клієнта Convex
+const convex = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL!, {
+  unsavedChangesWarning: false, // Вимикаємо веб-попередження для React Native
+});
 
 function RootNavigator() {
   const { isDark } = useTheme();
@@ -10,8 +15,8 @@ function RootNavigator() {
   return (
     <>
       <StatusBar style={isDark ? "light" : "dark"} />
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
       </Stack>
     </>
   );
@@ -20,11 +25,11 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
-        <TodoProvider>
+      <ConvexProvider client={convex}>
+        <ThemeProvider>
           <RootNavigator />
-        </TodoProvider>
-      </ThemeProvider>
+        </ThemeProvider>
+      </ConvexProvider>
     </SafeAreaProvider>
   );
 }

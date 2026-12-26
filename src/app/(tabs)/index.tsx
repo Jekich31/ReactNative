@@ -1,95 +1,70 @@
+import { api } from "@/../convex/_generated/api";
+import { useTheme } from "@/context/ThemeContext";
+import { useMutation, useQuery } from "convex/react";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import { Header } from "@/components/Header";
 import { TodoForm } from "@/components/TodoForm";
 import { TodoList } from "@/components/TodoList";
-import { useMemo } from "react";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useTheme } from "../../context/ThemeContext";
-import { useTodos } from "../../context/TodoContext";
 
-export default function Index() {
+export default function TodosScreen() {
   const { colors } = useTheme();
-  const {
-    todos,
-    loading,
-    refreshing,
-    error,
-    fetchTodos,
-    addTodo,
-    toggleTodo,
-    editTodo,
-    deleteTodo,
-  } = useTodos();
 
-  const completedCount = useMemo(
-    () => todos.filter((t) => t.completed).length,
-    [todos],
-  );
+  const todos = useQuery(api.todos.getTodos);
+
+  const addTodo = useMutation(api.todos.createTodo);
+  const toggleTodo = useMutation(api.todos.toggleTodo);
+  const deleteTodo = useMutation(api.todos.deleteTodo);
+  // Проверьте точное название функции редактирования в convex/todos.ts:
+  const updateTodo = useMutation(api.todos.updateTodo);
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.bg }]}>
-      <KeyboardAvoidingView
-        style={styles.container}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <View style={[styles.card, { backgroundColor: colors.surface }]}>
-          <Header totalCount={todos.length} completedCount={completedCount} />
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      edges={["top"]}
+    >
+      <Header
+        totalCount={todos?.length ?? 0}
+        completedCount={
+          todos?.filter((t: { isCompleted: boolean }) => t.isCompleted).length ?? 0
+        }
+      />
 
-          {error && (
-            <View
-              style={[
-                styles.errorBanner,
-                { borderColor: colors.danger, backgroundColor: colors.bg },
-              ]}
-            >
-              <View style={styles.errorTextContainer}>
-                <Text style={[styles.errorTitle, { color: colors.danger }]}>
-                  {"⚠️ Помилка з'єднання"}
-                </Text>
-                <Text style={[styles.errorDesc, { color: colors.textMuted }]}>
-                  {error}
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={[styles.retryBtn, { backgroundColor: colors.danger }]}
-                onPress={() => fetchTodos()}
-              >
-                <Text style={styles.retryBtnText}>Повторити</Text>
-              </TouchableOpacity>
-            </View>
-          )}
+      <TodoForm
+        loading={todos === undefined}
+        onAdd={async (text) => {
+          await addTodo({ text });
+        }}
+      />
 
-          <TodoForm onAdd={addTodo} loading={loading} />
-
-          {loading && !refreshing && todos.length === 0 ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color={colors.primary} />
-              <Text style={[styles.loadingText, { color: colors.textMuted }]}>
-                Завантаження...
-              </Text>
-            </View>
-          ) : (
-            <View style={styles.listWrapper}>
-              <TodoList
-                todos={todos}
-                refreshing={refreshing}
-                onRefresh={() => fetchTodos(true)}
-                onToggle={toggleTodo}
-                onDelete={deleteTodo}
-                onEdit={editTodo}
-              />
-            </View>
-          )}
+      {todos === undefined ? (
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={[styles.loadingText, { color: colors.textMuted }]}>
+            Синхронізація з Convex...
+          </Text>
         </View>
-      </KeyboardAvoidingView>
+      ) : (
+          <TodoList
+          todos={todos.map((t) => ({
+            ...t,
+            id: t._id,
+            completed: t.isCompleted,
+          }))}
+          refreshing={false}
+          onRefresh={async () => {}}
+          onToggle={async (id) => {
+            await toggleTodo({ id: id as any });
+          }}
+          onDelete={async (id) => {
+            await deleteTodo({ id: id as any });
+          }}
+          onEdit={async (id, text) => {
+            await updateTodo({ id: id as any, text });
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -148,10 +123,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
-  loadingText: {
-    fontSize: 15,
-  },
   listWrapper: {
     flex: 1,
   },
+  centerContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
+  loadingText: { marginTop: 12, fontSize: 14 },
 });
