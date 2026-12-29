@@ -3,7 +3,7 @@
 - **Статус:** Succeeded[cite: 2]
 
 ### QR-код для завантаження APK
-<img src="./assets/screenshots/preview-qr.png" alt="QR-код для завантаження APK" width="220" />
+<a href ="https://expo.dev/accounts/jekich31/projects/todo-native/builds/8fdffc31-3c65-4135-ab81-8b89347e26df">Посилання</a>
 
 ### Список збірок в Expo Dashboard
 ![Список збірок на expo.dev](./assets/screenshots/builds-list.png)
