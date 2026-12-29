@@ -19,9 +19,9 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
           backgroundColor: colors.surface,
-          borderTopWidth: 0, // убирает тонкую линию сверху панели
-          elevation: 0, // убирает тень на Android
-          shadowOpacity: 0, // убирает тень на iOS
+          borderTopWidth: 0, 
+          elevation: 0, 
+          shadowOpacity: 0, 
           height: baseHeight + insets.bottom,
           paddingBottom: basePaddingBottom + insets.bottom,
           paddingTop: 8,
