@@ -31,7 +31,7 @@ export default function TabsLayout() {
           fontWeight: "600",
         },
       }}
-    >
+    > 
       <Tabs.Screen
         name="index"
         options={{
