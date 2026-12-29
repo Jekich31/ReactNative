@@ -2,9 +2,14 @@ import { useTheme } from "@/context/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  const baseHeight = Platform.OS === "ios" ? 60 : 56;
+  const basePaddingBottom = Platform.OS === "ios" ? 6 : 8;
 
   return (
     <Tabs
@@ -14,10 +19,11 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
           backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          borderTopWidth: 1,
-          height: Platform.OS === "ios" ? 84 : 64,
-          paddingBottom: Platform.OS === "ios" ? 24 : 10,
+          borderTopWidth: 0, // убирает тонкую линию сверху панели
+          elevation: 0, // убирает тень на Android
+          shadowOpacity: 0, // убирает тень на iOS
+          height: baseHeight + insets.bottom,
+          paddingBottom: basePaddingBottom + insets.bottom,
           paddingTop: 8,
         },
         tabBarLabelStyle: {
