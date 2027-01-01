@@ -2,6 +2,7 @@ import { api } from "@/../convex/_generated/api";
 import { useTheme } from "@/context/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "convex/react";
+import { useEffect } from "react";
 import {
   ActivityIndicator,
   ScrollView,
@@ -9,6 +10,13 @@ import {
   Text,
   View,
 } from "react-native";
+import Animated, {
+  Easing,
+  FadeInDown,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function StatsScreen() {
@@ -17,9 +25,27 @@ export default function StatsScreen() {
   // Реактивна статистика з Convex
   const stats = useQuery(api.todos.getStats);
 
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    if (!stats) return;
+    const clamped = Math.max(0, Math.min(100, stats.percentage ?? 0));
+    progress.value = withTiming(clamped, {
+      duration: 600,
+      easing: Easing.out(Easing.cubic),
+    });
+  }, [stats, progress]);
+
+  const animatedBarStyle = useAnimatedStyle(() => ({
+    width: `${progress.value}%`,
+  }));
+
   if (stats === undefined) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
+      <SafeAreaView
+        style={[styles.safeArea, { backgroundColor: colors.bg }]}
+        edges={["top"]}
+      >
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
@@ -29,7 +55,7 @@ export default function StatsScreen() {
 
   return (
     <SafeAreaView
-      style={[styles.container, { backgroundColor: colors.bg }]}
+      style={[styles.safeArea, { backgroundColor: colors.bg }]}
       edges={["top"]}
     >
       <ScrollView contentContainerStyle={styles.content}>
@@ -42,7 +68,8 @@ export default function StatsScreen() {
 
         <View style={styles.grid}>
           {/* Картка 1: Всього */}
-          <View
+          <Animated.View
+            entering={FadeInDown.delay(0).duration(350)}
             style={[
               styles.card,
               { backgroundColor: colors.surface, borderColor: colors.border },
@@ -55,10 +82,11 @@ export default function StatsScreen() {
             <Text style={[styles.cardLabel, { color: colors.textMuted }]}>
               Всього завдань
             </Text>
-          </View>
+          </Animated.View>
 
           {/* Картка 2: Активні */}
-          <View
+          <Animated.View
+            entering={FadeInDown.delay(90).duration(350)}
             style={[
               styles.card,
               { backgroundColor: colors.surface, borderColor: colors.border },
@@ -71,10 +99,11 @@ export default function StatsScreen() {
             <Text style={[styles.cardLabel, { color: colors.textMuted }]}>
               В процесі
             </Text>
-          </View>
+          </Animated.View>
 
           {/* Картка 3: Виконані */}
-          <View
+          <Animated.View
+            entering={FadeInDown.delay(180).duration(350)}
             style={[
               styles.card,
               { backgroundColor: colors.surface, borderColor: colors.border },
@@ -91,10 +120,11 @@ export default function StatsScreen() {
             <Text style={[styles.cardLabel, { color: colors.textMuted }]}>
               Виконано
             </Text>
-          </View>
+          </Animated.View>
 
           {/* Картка 4: Відсоток */}
-          <View
+          <Animated.View
+            entering={FadeInDown.delay(270).duration(350)}
             style={[
               styles.card,
               { backgroundColor: colors.surface, borderColor: colors.border },
@@ -107,8 +137,38 @@ export default function StatsScreen() {
             <Text style={[styles.cardLabel, { color: colors.textMuted }]}>
               Прогрес
             </Text>
-          </View>
+          </Animated.View>
         </View>
+
+        {/* Анімований прогрес-бар виконання завдань */}
+        <Animated.View
+          entering={FadeInDown.delay(340).duration(350)}
+          style={[
+            styles.progressCard,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+          ]}
+        >
+          <View style={styles.progressHeader}>
+            <Text style={[styles.progressTitle, { color: colors.text }]}>
+              Прогрес виконання
+            </Text>
+            <Text style={[styles.progressPercent, { color: colors.primary }]}>
+              {stats.percentage}%
+            </Text>
+          </View>
+
+          <View
+            style={[styles.progressTrack, { backgroundColor: colors.border }]}
+          >
+            <Animated.View
+              style={[
+                styles.progressFill,
+                { backgroundColor: colors.primary },
+                animatedBarStyle,
+              ]}
+            />
+          </View>
+        </Animated.View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -117,9 +177,6 @@ export default function StatsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-  },
-  container: {
-    padding: 20,
   },
   title: {
     fontSize: 28,
@@ -148,23 +205,56 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 2,
   },
-  iconBadge: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 12,
-  },
   cardValue: {
     fontSize: 28,
     fontWeight: "700",
+    marginTop: 8,
     marginBottom: 4,
   },
   cardLabel: {
     fontSize: 13,
     textAlign: "center",
   },
-   centerContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
-   content: { padding: 20 }
+  progressCard: {
+    marginTop: 18,
+    borderRadius: 16,
+    padding: 18,
+    borderWidth: 1,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  progressHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+  },
+  progressTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  progressPercent: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  progressTrack: {
+    height: 12,
+    borderRadius: 999,
+    overflow: "hidden",
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: 999,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  content: {
+    padding: 20,
+  },
 });
